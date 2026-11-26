@@ -1,0 +1,21 @@
+# pollbox-app.yaml: tells ArgoCD what to deploy and where.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pollbox
+  # Applications live in the namespace where ArgoCD is installed
+  namespace: argocd
+spec:
+  project: default
+  source:
+    # the repo ArgoCD reads (public, so no credentials needed)
+    repoURL: https://github.com/midoyondaime/pollbox-config.git
+    targetRevision: main
+    # the folder holding Chart.yaml: ArgoCD sees a Helm chart and renders it itself
+    path: pollbox
+  destination:
+    # the cluster ArgoCD itself runs in
+    server: https://kubernetes.default.svc
+    namespace: pollbox
+  # no syncPolicy on purpose: sync stays MANUAL for now,
+  # so we can see ArgoCD notice a difference before it acts on it
