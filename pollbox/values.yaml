@@ -13,7 +13,7 @@ config:
 
 # api service
 api:
-  replicas: 1
+  replicas: 2
   port: 8000
 
 # worker
