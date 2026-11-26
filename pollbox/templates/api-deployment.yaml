@@ -1,0 +1,43 @@
+# api-deployment.yaml: keeps `replicas` copies of the api running.
+# The labels are how the Deployment recognises its own pods (and how a Service will find them later).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: {{ .Values.api.replicas }}
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+          # the image CI built: user/pollbox-api:<tag from values.yaml>
+          image: {{ .Values.image.user }}/pollbox-api:{{ .Values.image.tag }}
+          ports:
+            - containerPort: {{ .Values.api.port }}
+          # DB_HOST, POSTGRES_DB, POSTGRES_USER, REDIS_HOST come from the ConfigMap
+          envFrom:
+            - configMapRef:
+                name: pollbox-config
+          # the password comes from the Secret created by hand, never from this repo
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pollbox-db
+                  key: POSTGRES_PASSWORD
+          # liveness: if this fails, Kubernetes restarts the container
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.api.port }}
+          # readiness: if this fails, the pod gets no traffic but is not restarted
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: {{ .Values.api.port }}

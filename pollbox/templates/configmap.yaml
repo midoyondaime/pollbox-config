@@ -1,0 +1,13 @@
+# configmap.yaml: non-secret settings shared by api and worker.
+
+# "quote" wraps the value in quotes, so YAML never reads it as a number or a boolean.
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pollbox-config
+data:
+  DB_HOST: {{ .Values.config.dbHost | quote }}
+  POSTGRES_DB: {{ .Values.config.postgresDb | quote }}
+  POSTGRES_USER: {{ .Values.config.postgresUser | quote }}
+  REDIS_HOST: {{ .Values.config.redisHost | quote }}

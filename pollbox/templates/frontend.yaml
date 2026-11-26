@@ -1,0 +1,39 @@
+# frontend.yaml: nginx serving the page and proxying /api/ to the api Service.
+# Two objects in one file, separated by ---.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  replicas: {{ .Values.frontend.replicas }}
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          # the image CI built: user/pollbox-frontend:<tag from values.yaml>
+          image: {{ .Values.image.user }}/pollbox-frontend:{{ .Values.image.tag }}
+          ports:
+            - containerPort: {{ .Values.frontend.port }}
+          # ready when nginx serves the page
+          readinessProbe:
+            httpGet:
+              path: /
+              port: {{ .Values.frontend.port }}
+---
+# the stable name "frontend". It is not exposed outside the cluster yet (that is the Ingress's job)
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+spec:
+  selector:
+    app: frontend
+  ports:
+    - port: {{ .Values.frontend.port }}
+      targetPort: {{ .Values.frontend.port }}

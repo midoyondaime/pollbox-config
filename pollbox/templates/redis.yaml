@@ -1,0 +1,37 @@
+# redis.yaml: the vote queue. Two objects in one file, separated by ---.
+# No volume: same as in Compose, queued votes are lost if the pod restarts.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+spec:
+  replicas: 1                      # one Redis: more copies would be separate queues
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+        - name: redis
+          image: {{ .Values.redis.image }}
+          ports:
+            - containerPort: {{ .Values.redis.port }}
+          # ready when Redis answers PONG (same check as the Compose healthcheck)
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+---
+# the stable name "redis" that the api and worker use (REDIS_HOST=redis)
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+spec:
+  selector:
+    app: redis
+  ports:
+    - port: {{ .Values.redis.port }}
+      targetPort: {{ .Values.redis.port }}

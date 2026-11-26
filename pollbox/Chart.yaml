@@ -1,0 +1,7 @@
+# Chart.yaml: the chart's identity card
+apiVersion: v2
+name: pollbox
+description: pollbox polling app (frontend, api, worker, redis, postgres)
+type: application
+version: 0.1.0        # version of the chart itself
+appVersion: "0.1.0"   # version of the app it deploys (informational)

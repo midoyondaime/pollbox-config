@@ -1,0 +1,72 @@
+# postgres.yaml: the database. A StatefulSet keeps a stable pod name (db-0)
+# and gives it its own volume, which survives pod restarts.
+# Two objects in one file, separated by ---.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db
+spec:
+  serviceName: db                  # the Service below
+  replicas: 1                      # one database: more copies would need replication
+  selector:
+    matchLabels:
+      app: db
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      containers:
+        - name: postgres
+          image: {{ .Values.postgres.image }}
+          ports:
+            - containerPort: {{ .Values.postgres.port }}
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: pollbox-config
+                  key: POSTGRES_USER
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: pollbox-config
+                  key: POSTGRES_DB
+            # the same Secret the api and worker use to log in
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pollbox-db
+                  key: POSTGRES_PASSWORD
+            # data in a sub-folder of the mount: Postgres refuses a non-empty data directory
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          # ready when Postgres accepts connections (same check as in Compose)
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  # one claim per pod, created by the StatefulSet itself (pod db-0 gets claim data-db-0)
+  # no storageClassName: the default class (local-path) is used
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: {{ .Values.postgres.storage }}
+---
+# the stable name "db" that the api and worker use (DB_HOST=db)
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+spec:
+  selector:
+    app: db
+  ports:
+    - port: {{ .Values.postgres.port }}
+      targetPort: {{ .Values.postgres.port }}

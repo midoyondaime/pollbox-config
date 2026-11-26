@@ -1,0 +1,31 @@
+# worker-deployment.yaml: takes votes from Redis and stores them in Postgres.
+# No Service (nobody calls it) and no probes (it has no HTTP endpoint).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+        - name: worker
+          # the image CI built: user/pollbox-worker:<tag from values.yaml>
+          image: {{ .Values.image.user }}/pollbox-worker:{{ .Values.image.tag }}
+          # DB_HOST, POSTGRES_DB, POSTGRES_USER, REDIS_HOST come from the ConfigMap
+          envFrom:
+            - configMapRef:
+                name: pollbox-config
+          # the password comes from the Secret created by hand
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pollbox-db
+                  key: POSTGRES_PASSWORD

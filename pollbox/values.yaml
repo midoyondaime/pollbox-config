@@ -1,0 +1,42 @@
+# values.yaml: everything that changes between deployments.
+# The templates read these values; releasing a new version = changing image.tag.
+image:
+  user: midoyondaime       # Docker Hub account that owns the three repositories
+  tag: github-670f34a6beb00e62665bd6ce6b66c351b936eded
+
+# non-secret settings, read by the api and the worker as environment variables
+config:
+  dbHost: db            # name of the Postgres Service (same as in Compose)
+  postgresDb: pollbox
+  postgresUser: pollbox
+  redisHost: redis      # name of the Redis Service
+
+# api service
+api:
+  replicas: 1
+  port: 8000
+
+# worker
+worker:
+  replicas: 1
+
+# redis: the official image, no volume (queued votes are lost if the pod restarts)
+redis:
+  image: redis:7
+  port: 6379
+
+# postgres: the official image, data on a volume
+postgres:
+  image: postgres:16
+  port: 5432
+  storage: 1Gi
+
+# frontend (nginx + the page)
+frontend:
+  replicas: 1
+  port: 80
+
+# how the outside world reaches the frontend (through Traefik)
+ingress:
+  className: traefik
+  host: pollbox.local
