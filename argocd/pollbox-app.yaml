@@ -17,5 +17,11 @@ spec:
     # the cluster ArgoCD itself runs in
     server: https://kubernetes.default.svc
     namespace: pollbox
-  # no syncPolicy on purpose: sync stays MANUAL for now,
+    # no syncPolicy on purpose: sync stays MANUAL for now,
   # so we can see ArgoCD notice a difference before it acts on it
+
+  syncPolicy:
+    automated:
+      prune: true      # delete objects that disappear from Git
+      selfHeal: true   # undo manual changes made in the cluster
+
