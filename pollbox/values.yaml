@@ -41,3 +41,8 @@ frontend:
 ingress:
   className: traefik
   host: pollbox.local
+
+# Vault connection, used by the SecretStore (templates/secretstore.yaml)
+vault:
+  server: http://192.168.122.130:8200   # the lab Vault on the devops VM
+  roleId: "89c8ff1c-facc-fc76-8d7e-ac3cde8c4f2e"                    # an identifier, not secret; the secret_id lives only in the cluster
