@@ -3,7 +3,7 @@
 image:
   user: midoyondaime       # Docker Hub account that owns the three repositories
   # tag: github-670f34a6beb00e62665bd6ce6b66c351b936eded
-  tag: github-e59582eaf7210cedde0fb4782484654db0ffb5ab
+  tag: github-f173734fc34275b7f192e030dbdc1d360d07186f
 
 # non-secret settings, read by the api and the worker as environment variables
 config:
