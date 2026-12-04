@@ -1,13 +1,18 @@
 # api-service.yaml: a stable name (api) and address in front of the api pods.
 # Other pods in the namespace reach it as http://api:8000 (cluster DNS).
+# Monitoring change: the Service now has a label and a NAMED port, so a ServiceMonitor can find it.
 apiVersion: v1
 kind: Service
 metadata:
   name: api
+  # label that the ServiceMonitor selects on (Services had no labels of their own before)
+  labels:
+    app: api
 spec:
   # send traffic to every pod carrying this label (set in api-deployment.yaml)
   selector:
     app: api
   ports:
-    - port: {{ .Values.api.port }}         # port on the Service
+    - name: http                           # port name: the ServiceMonitor refers to it
+      port: {{ .Values.api.port }}         # port on the Service
       targetPort: {{ .Values.api.port }}   # port in the container

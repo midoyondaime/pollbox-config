@@ -20,6 +20,7 @@ api:
 # worker
 worker:
   replicas: 1
+  metricsPort: 8001       # where the worker serves /metrics
 
 # redis: the official image, no volume (queued votes are lost if the pod restarts)
 redis:
@@ -46,3 +47,4 @@ ingress:
 vault:
   server: http://192.168.122.130:8200   # the lab Vault on the devops VM
   roleId: "89c8ff1c-facc-fc76-8d7e-ac3cde8c4f2e"                    # an identifier, not secret; the secret_id lives only in the cluster
+

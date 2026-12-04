@@ -1,0 +1,15 @@
+# api-monitor.yaml: tells Prometheus to scrape the api Service.
+# ServiceMonitor is a custom resource installed by kube-prometheus-stack.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: api
+spec:
+  # which Services: the ones labelled app=api, in this namespace
+  selector:
+    matchLabels:
+      app: api
+  endpoints:
+    - port: http          # the NAMED port from api-service.yaml
+      path: /metrics      # the endpoint we added in main.py
+      interval: 30s       # scrape every 30 seconds

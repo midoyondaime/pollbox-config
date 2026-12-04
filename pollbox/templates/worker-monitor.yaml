@@ -1,0 +1,15 @@
+# worker-monitor.yaml: tells Prometheus to scrape the worker pods directly.
+# The worker has no Service, so we use a PodMonitor instead of a ServiceMonitor.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: worker
+spec:
+  # which pods: the ones labelled app=worker, in this namespace
+  selector:
+    matchLabels:
+      app: worker
+  podMetricsEndpoints:
+    - port: metrics       # the container port NAME declared in worker-deployment.yaml
+      path: /metrics
+      interval: 30s

@@ -1,5 +1,6 @@
 # worker-deployment.yaml: takes votes from Redis and stores them in Postgres.
 # No Service (nobody calls it) and no probes (it has no HTTP endpoint).
+# Monitoring change: it now declares its metrics port, which a PodMonitor scrapes.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -18,6 +19,10 @@ spec:
         - name: worker
           # the image CI built: user/pollbox-worker:<tag from values.yaml>
           image: {{ .Values.image.user }}/pollbox-worker:{{ .Values.image.tag }}
+          # the /metrics port of the worker (start_http_server in worker.py); named so the PodMonitor can refer to it
+          ports:
+            - name: metrics
+              containerPort: {{ .Values.worker.metricsPort }}
           # DB_HOST, POSTGRES_DB, POSTGRES_USER, REDIS_HOST come from the ConfigMap
           envFrom:
             - configMapRef:
